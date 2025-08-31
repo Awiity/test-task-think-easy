@@ -1,0 +1,8 @@
+@import "tailwindcss";
+
+@theme {
+    --color-dark-400: #37353E;
+    --color-light-100: #D3DAD9;
+    --color-dark-300: #44444E;
+    --color-brown: #715A5A;
+}

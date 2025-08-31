@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+@theme {
+    --color-dark-400: #37353E;
+    --color-light-100: #D3DAD9;
+    --color-dark-300: #44444E;
+    --color-brown: #715A5A;
+}
+
+:root {
+    --toastify-color-success: #7bf1a8  ;
+    --toastify-color-error: rgb(188, 58, 58);
+    --toastify-toast-bd-radius: 2px;
+}
+
+.custom-success-toast {
+    background-color: #37353E !important;
+    color: white !important;
+    border-radius: 6px;
+}
+.custom-error-toast {
+    background-color: #37353E !important;
+    color: white !important;
+    border-radius: 6px;
+}
