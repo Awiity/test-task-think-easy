@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { PostComponent } from './post.component';
@@ -7,6 +6,7 @@ import type { Post } from '../Misc/post.interfaces';
 import { RefreshCw, Search, FileText } from 'lucide-react';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import { AxiosError } from 'axios';
 
 export const UserPostListComponent: React.FC = () => {
     const { userId } = useParams<{ userId: string }>();
@@ -36,10 +36,26 @@ export const UserPostListComponent: React.FC = () => {
         try {
             const response = await PostService.getPostsByUserId(id);
             setAllPosts(response.data.reverse());
-        } catch (err: any) {
-            console.error("Failed to fetch posts:", err);
-            setError("Failed to load posts. Please try again.");
-            toast.error("Failed to load posts. Please try again.");
+        } catch (error: unknown) {
+            if (error instanceof AxiosError) {
+                if (error.response) {
+                    if (error.response.status === 401) {
+                        setError("Unauthorized. Please login.");
+                        toast.error("Unauthorized. Please login.");
+                    } else if (error.response.status === 404) {
+                        setError('Resource hasn\'t been found. 404')
+                        console.log(error.message);
+                    } else {
+                        setError('Error has occured');
+                        console.log(error.response.status + error.message);
+                    }
+                } else if (error.request) {
+                    console.log(error.request)
+                } else {
+                    console.log('Error', error.toJSON);
+                }
+                console.log(error.config);
+            }
         } finally {
             setIsLoading(false);
         }

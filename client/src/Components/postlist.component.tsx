@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState, useEffect } from 'react';
 import { Plus, X, FileText, Type, ChevronDown, ChevronUp, RefreshCw, ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import { useForm, type SubmitHandler } from 'react-hook-form';
@@ -6,6 +5,7 @@ import { PostComponent } from './post.component';
 import { PostService } from '../Services/post.service';
 import type { Post, CreatePostFormData } from '../Misc/post.interfaces';
 import { ToastContainer, toast } from 'react-toastify';
+import { AxiosError } from 'axios';
 
 export const PostListComponent: React.FC = () => {
     const [allPosts, setAllPosts] = useState<Post[]>([]);
@@ -36,9 +36,26 @@ export const PostListComponent: React.FC = () => {
             const response = await PostService.getAllPosts();
             setAllPosts(response.data.reverse());
             setCurrentPage(1);
-        } catch (error: any) {
-            setError('Failed to load posts. Please try again.');
-            console.log(error)
+        } catch (error: unknown) {
+            if (error instanceof AxiosError) {
+                if (error.response) {
+                    if (error.response.status === 401) {
+                        setError('Unauthorized. Access denied.');
+                        console.log(error.message);
+                    } else if (error.response.status === 404) {
+                        setError('Resource hasn\'t been found 404');
+                        console.log(error.message);
+                    } else {
+                        setError('Error has occured.');
+                        console.log(error.response.status + error.message);
+                    }
+                } else if (error.request) {
+                    console.log(error.request)
+                } else {
+                    console.log('Error', error.toJSON());
+                }
+                console.log(error.config);
+            }
         } finally {
             setIsLoading(false);
         }
@@ -75,27 +92,36 @@ export const PostListComponent: React.FC = () => {
             setAllPosts(prev => [newPost, ...prev]);
             reset();
             setShowCreateForm(false);
-        } catch (error: any) {
-            if (error.response?.status === 400) {
-                setFormError('title', { message: 'Invalid post data' });
-            } else if (error.response?.status === 401) {
-                setFormError('title', { message: 'You must be logged in to create posts' });
-            } else {
-                setFormError('title', { message: 'Failed to create post. Please try again.' });
-            }
-            toast.error('Could not create a post!',
-                {
-                    position: "bottom-right",
-                    autoClose: 5000,
-                    hideProgressBar: true,
-                    closeOnClick: true,
-                    pauseOnHover: true,
-                    draggable: false,
-                    progress: undefined,
-                    theme: 'light',
-                    className: 'custom-error-toast'
+        } catch (error: unknown) {
+            if (error instanceof AxiosError) {
+                if (error.response) {
+                    if (error.response.status === 400) {
+                        setFormError('title', { message: 'Invalid post data' });
+                    } else if (error.response.status === 401) {
+                        setFormError('title', { message: 'You must be logged in to create posts' });
+                    } else {
+                        setFormError('title', { message: 'Failed to create post. Please try again.' });
+                    }
+                    toast.error('Could not create a post!',
+                        {
+                            position: "bottom-right",
+                            autoClose: 5000,
+                            hideProgressBar: true,
+                            closeOnClick: true,
+                            pauseOnHover: true,
+                            draggable: false,
+                            progress: undefined,
+                            theme: 'light',
+                            className: 'custom-error-toast'
+                        }
+                    )
+                } else if (error.request) {
+                    console.log(error.request);
+                } else {
+                    console.log(error.toJSON());
                 }
-            )
+                console.log(error.config);
+            }
         } finally {
             setIsCreating(false);
         }

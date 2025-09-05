@@ -1,11 +1,14 @@
 import { AuthService } from "../Services/auth.service";
 import { useAuth } from "../Context/auth.context";
+import { useNavigate } from "react-router";
 
 export const NavBar = () => {
+    const navigate = useNavigate()
     const { isAuthenticated } = useAuth();
     const handleLogout = async () => {
         await AuthService.logout();
-        window.location.href = '/login';
+        navigate('/login')
+
     };
 
     return (
@@ -25,7 +28,7 @@ export const NavBar = () => {
                         {isAuthenticated ? (
                             <button className="px-3 py-2 bg-brown rounded-md text-light-100 cursor-pointer hover:bg-brown/80"
                                 onClick={handleLogout}
-                            >Logout</button>) : 
+                            >Logout</button>) :
                             <a type='button' href="/login" className="px-3 py-2 bg-brown rounded-md text-light-100 cursor-pointer hover:bg-brown/80"
                             >Login</a>}
                     </div>

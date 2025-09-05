@@ -6,7 +6,7 @@ import NavBar from './Components/navbar.component.tsx'
 
 createRoot(document.getElementById('root')!).render(
     <AuthProvider>
-        <NavBar></NavBar>
+        <NavBar />
         <AppRouter />
     </AuthProvider>,
 )

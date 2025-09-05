@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState } from 'react';
 import { Eye, EyeOff, Mail, Lock } from 'lucide-react';
 import { useForm, type SubmitHandler } from 'react-hook-form';
@@ -6,6 +5,7 @@ import type { LoginCredentials } from '../Misc/interfaces';
 import { useAuth } from '../Context/auth.context';
 import { useNavigate } from 'react-router';
 import '../Styles/login.css'
+import { AxiosError } from 'axios';
 
 export const LoginComponent: React.FC = () => {
     const { login } = useAuth();
@@ -29,14 +29,35 @@ export const LoginComponent: React.FC = () => {
             if (response.status === 200) {
                 navigate('/posts');
             }
-        } catch (error: any) {
-            console.error('Login error:', error);
+        } catch (error: unknown) {
+            if (error instanceof AxiosError) {
+                // https://axios-http.com/docs/handling_errors
+                // The request was made and the server responded with a status code
+                // that falls out of the range of 2xx
+                if (error.response) {
+                    if (error.response?.status === 401) {
+                        console.log(error.request)
+                        setError('email', { message: 'Invalid email or password' });
+                        setError('password', { message: 'Invalid email or password' });
+                    } else if (error.response.status === 404) {
+                        setError('email', { message: 'Request was sent to a non-existent path. Check console. 404' })
+                        console.log(error.response.status + error.message);
+                    } else {
+                        setError('email', { message: 'Login failed. Please try again.' });
+                        console.log(error.response.status + error.message)
+                    }
+                } else if (error.request) {
+                    // The request was made but no response was received
+                    // `error.request` is an instance of XMLHttpRequest in the browser and an instance of
+                    // http.ClientRequest in node.js
+                    console.log(error.request)
 
-            if (error.response?.status === 401) {
-                setError('email', { message: 'Invalid email or password' });
-                setError('password', { message: 'Invalid email or password' });
-            } else {
-                setError('email', { message: 'Login failed. Please try again.' });
+                } else {
+                    console.log('Error', error.message);
+                }
+                console.log(error.config);
+            } else if (error instanceof Error) {
+                console.log(error.message)
             }
         } finally {
             setIsLoading(false);

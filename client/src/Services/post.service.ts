@@ -1,6 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-/* eslint-disable no-useless-catch */
-import { type AxiosResponse } from 'axios';
+import { AxiosError, type AxiosResponse } from 'axios';
 import type { CreatePostData, CreatePostResponse, PostsResponse, PostResponse } from '../Misc/post.interfaces';
 import apiClient from './apiClient';
 
@@ -13,7 +11,22 @@ export class PostService {
             });
 
             return response;
-        } catch (error: any) {
+        } catch (error: unknown) {
+            if (error instanceof AxiosError) {
+                if (error.response) {
+                    if (error.response.status === 401) {
+                        console.error('Unauthorized.')
+                    } else if (error.response.status === 404) {
+                        console.error('No endpoint found', error.response.data)
+                    } else {
+                        console.error(error.toJSON());
+                    }
+                } else if (error.request) {
+                    console.error('Request error.', error.request);
+                }
+            } else {
+                console.error(error)
+            }
             throw error;
         }
     }
@@ -23,8 +36,25 @@ export class PostService {
             const response = await apiClient.get<PostsResponse>('/posts?limit=20');
 
             return response;
-        } catch (error: any) {
+        } catch (error: unknown) {
+            if (error instanceof AxiosError) {
+                if (error.response) {
+                    if (error.response.status === 401) {
+                        console.error('Unauthorized.')
+                    } else if (error.response.status === 404) {
+                        console.error('No endpoint found', error.response.data)
+                    } else {
+                        console.error(error.toJSON());
+                    }
+
+                } else if (error.request) {
+                    console.error('Request error.', error.request);
+                }
+            } else {
+                console.error(error)
+            }
             throw error;
+
         }
     }
 
@@ -33,7 +63,23 @@ export class PostService {
             const response = await apiClient.get<PostsResponse>(`/posts/user/${userId}`);
 
             return response;
-        } catch (error: any) {
+        } catch (error: unknown) {
+            if (error instanceof AxiosError) {
+                if (error.response) {
+                    if (error.response.status === 401) {
+                        console.error('Unauthorized.')
+                    } else if (error.response.status === 404) {
+                        console.error('No endpoint found', error.response.data)
+                    } else {
+                        console.error(error.toJSON());
+                    }
+
+                } else if (error.request) {
+                    console.error('Request error.', error.request);
+                }
+            } else {
+                console.error(error)
+            }
             throw error;
         }
     }
@@ -43,7 +89,23 @@ export class PostService {
             const response = await apiClient.get<PostResponse>(`/posts/${postId}`);
 
             return response;
-        } catch (error: any) {
+        } catch (error: unknown) {
+            if (error instanceof AxiosError) {
+                if (error.response) {
+                    if (error.response.status === 401) {
+                        console.error('Unauthorized.')
+                    } else if (error.response.status === 404) {
+                        console.error('No endpoint found', error.response.data)
+                    } else {
+                        console.error(error.toJSON());
+                    }
+
+                } else if (error.request) {
+                    console.error('Request error.', error.request);
+                }
+            } else {
+                console.error(error)
+            }
             throw error;
         }
     }

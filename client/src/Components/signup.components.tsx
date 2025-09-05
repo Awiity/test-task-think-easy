@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState } from 'react';
 import { Eye, EyeOff, User, Mail, Lock } from 'lucide-react';
 import { useForm, type SubmitHandler } from 'react-hook-form';
@@ -6,6 +5,7 @@ import { useAuth } from '../Context/auth.context';
 import { useNavigate } from 'react-router';
 import type { SignupData } from '../Misc/interfaces';
 import '../Styles/signup.css'
+import { AxiosError } from 'axios';
 
 interface SignupFormData extends SignupData {
     confirmPassword: string;
@@ -40,15 +40,24 @@ export const SignupComponent: React.FC = () => {
             if (response.status === 200 || response.status === 201) {
                 navigate('/posts');
             }
-        } catch (error: any) {
-            console.error('Signup error:', error);
+        } catch (error: unknown) {
+            if (error instanceof AxiosError) {
 
-            if (error.response?.status === 409) {
-                setError('email', { message: 'Email already exists' });
-            } else if (error.response?.status === 400) {
-                setError('email', { message: 'Invalid signup data' });
-            } else {
-                setError('email', { message: 'Signup failed. Please try again.' });
+                if (error.response) {
+                    if (error.response.status === 409) {
+                        setError('email', { message: 'Email already exists' });
+                    } else if (error.response.status === 400) {
+                        setError('email', { message: 'Invalid signup data' });
+                    } else {
+                        setError('email', { message: 'Error has occured.' });
+                        console.log(error.response.status + error.message);
+                    }
+                } else if (error.request) {
+                    console.log(error.request)
+                } else {
+                    console.log('Error', error.toJSON());
+                }
+                console.log(error.config);
             }
         } finally {
             setIsLoading(false);

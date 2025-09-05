@@ -1,5 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import { type AxiosResponse } from 'axios';
+import { AxiosError, type AxiosResponse } from 'axios';
 import type { LoginCredentials, SignupData, AuthResponse, RefreshTokenResponse, User } from '../Misc/interfaces';
 import apiClient from './apiClient';
 
@@ -78,26 +77,44 @@ export class AuthService {
         return response;
     }
 
-    static async refreshToken(): Promise<string | null> {
+    static async refreshToken(): Promise<string> {
         try {
             const refreshToken = TokenManager.getRefreshToken();
             if (!refreshToken) {
                 throw new Error('No refresh token available');
             }
+
             const response = await apiClient.post<RefreshTokenResponse>('/auth/refresh-token', {
                 token: refreshToken
             });
+
             const newAccessToken = response.data.access_token;
             const currentRefreshToken = TokenManager.getRefreshToken();
+
             if (currentRefreshToken) {
                 TokenManager.setTokens(newAccessToken, currentRefreshToken);
+            } else {
+                throw new Error('Refresh token removed during request');
             }
-            return newAccessToken;
-        } catch (error: any) {
-            TokenManager.clearTokens();
-            console.log(error)
 
-            return null;
+            return newAccessToken;
+        } catch (error: unknown) {
+            if (error instanceof AxiosError) {
+                if (error.response) {
+                    console.error('API Error Response:', error.response.status, error.response.data);
+                    if (error.response.status === 401 || error.response.status === 403) {
+                        TokenManager.clearTokens();
+                        throw new Error('Invalid or expired refresh token. Please log in again.');
+                    }
+                } else if (error.request) {
+                    console.error('No response received:', error.request);
+                } else {
+                    console.error('Request setup error:', error.message);
+                }
+            } else {
+                console.error('Unknown or internal error:', error);
+            }
+            throw new Error('Failed to refresh token');
         }
     }
 
@@ -109,8 +126,18 @@ export class AuthService {
             }
             const newToken = await this.refreshToken();
             return !!newToken;
-        } catch (error: any) {
-            console.log(error)
+        } catch (error: unknown) {
+            if (error instanceof AxiosError) {
+                if (error.response) {
+                    console.error('API Error Response:', error.response.status, error.response.data);
+                } else if (error.request) {
+                    console.error('No response recieved', error.request);
+                } else {
+                    console.error('Request setup error.', error.message);
+                }
+            } else {
+                console.error('Unknown or internal error:', error);
+            }
             return false;
         }
     }
@@ -123,8 +150,18 @@ export class AuthService {
                     token: refreshToken
                 });
             }
-        } catch (error: any) {
-            console.log('Auth service: logout has encountred error???', error)
+        } catch (error: unknown) {
+            if (error instanceof AxiosError) {
+                if (error.response) {
+                    console.error('API Error Response:', error.response.status, error.response.data);
+                } else if (error.request) {
+                    console.error('No response recieved', error.request);
+                } else {
+                    console.error('Request setup error.', error.message);
+                }
+            } else {
+                console.error('Unknown or internal error:', error);
+            }
         } finally {
             TokenManager.clearTokens();
         }

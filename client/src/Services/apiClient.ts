@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { TokenManager } from './auth.service';
+import { useNavigate } from 'react-router';
 
 const API_BASE_URL = 'https://frontend-test-be.stage.thinkeasy.cz';
 
@@ -27,13 +28,15 @@ apiClient.interceptors.request.use(
 apiClient.interceptors.response.use(
     (response) => response,
     async (error) => {
+        const navigate = useNavigate();
         const originalRequest = error.config;
+
         if (error.response?.status === 401 && !originalRequest._retry) {
             originalRequest._retry = true;
             try {
                 const refreshToken = TokenManager.getRefreshToken();
                 if (!refreshToken) {
-                    window.location.href = '/login';
+                    navigate('/login')
                     return Promise.reject(error);
                 }
                 const response = await apiClient.post('/auth/refresh-tokens', { refreshToken });
@@ -43,7 +46,8 @@ apiClient.interceptors.response.use(
                 return apiClient(originalRequest);
             } catch (refreshError) {
                 TokenManager.clearTokens();
-                window.location.href = '/login';
+                navigate('/login')
+
                 return Promise.reject(refreshError);
             }
         }
